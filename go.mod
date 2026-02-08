@@ -1,10 +1,10 @@
 module github.com/jo3qma/minecraft_bot
 
-go 1.21
+go 1.23
 
 require (
-	github.com/bwmarrin/discordgo v0.28.1
-	github.com/gorcon/rcon v1.3.5
+	github.com/bwmarrin/discordgo v0.29.0
+	github.com/gorcon/rcon v1.4.0
 )
 
 require (
