@@ -1,0 +1,26 @@
+services:
+  minecraft:
+    image: itzg/minecraft-server
+    env_file: .env
+    ports:
+      - "25565:25565"
+      - "25575:25575"
+    volumes:
+      - minecraft_data:/data
+    # RCON を有効にするため、タイプが "rcon" の場合は ENABLE_RCON=true 等を .env で設定すること
+
+  bot:
+    build: .
+    env_file: .env
+    environment:
+      - DISCORD_TOKEN=${DISCORD_TOKEN}
+      - RCON_HOST=minecraft
+      - RCON_PORT=25575
+      - RCON_PASSWORD=${RCON_PASSWORD}
+      - GUILD_ID=${GUILD_ID:-}
+      - ADMIN_ROLE=${ADMIN_ROLE:-Minecraft-Admin}
+    depends_on:
+      - minecraft
+
+volumes:
+  minecraft_data: {}
