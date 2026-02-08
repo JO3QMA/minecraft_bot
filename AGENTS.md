@@ -78,7 +78,7 @@ Go ライブラリの仕様を調べるときは、**godoc-mcp の `get_doc` を
 | `RCON_HOST` | - | 既定: `localhost` |
 | `RCON_PORT` | - | 既定: `25575` |
 | `GUILD_ID` | - | スラッシュコマンド登録先ギルド（空でグローバル） |
-| `ADMIN_ROLE` | - | 既定: `Minecraft-Admin` |
+| `ADMIN_ROLE` | - | 既定: `Minecraft-Admin`（ロール名またはロールID指定可） |
 
 ---
 

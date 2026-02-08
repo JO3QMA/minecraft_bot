@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"unicode"
 
 	"github.com/bwmarrin/discordgo"
 	"github.com/jo3qma/minecraft_bot/internal/usecase"
@@ -68,7 +69,8 @@ func (h *SlashCommandHandler) Handle(s *discordgo.Session, i *discordgo.Interact
 	}
 
 	if !hasAdminRole(s, i, h.adminRole) {
-		respondContent(s, i, "You need the **"+h.adminRole+"** role to use this command.")
+		displayName := adminRoleDisplayName(s, i.GuildID, h.adminRole)
+		respondContent(s, i, "You need the **"+displayName+"** role to use this command.")
 		return
 	}
 
@@ -102,7 +104,20 @@ func getOptionString(opts []*discordgo.ApplicationCommandInteractionDataOption, 
 	return ""
 }
 
-func hasAdminRole(s *discordgo.Session, i *discordgo.InteractionCreate, roleName string) bool {
+// isSnowflakeID は文字列がDiscordのスノーフレークID（数字のみ・17〜20桁）かどうかを返す。
+func isSnowflakeID(s string) bool {
+	if len(s) < 17 || len(s) > 20 {
+		return false
+	}
+	for _, c := range s {
+		if !unicode.IsDigit(c) {
+			return false
+		}
+	}
+	return true
+}
+
+func hasAdminRole(s *discordgo.Session, i *discordgo.InteractionCreate, adminRole string) bool {
 	if i.Member == nil || i.GuildID == "" {
 		return false
 	}
@@ -111,10 +126,21 @@ func hasAdminRole(s *discordgo.Session, i *discordgo.InteractionCreate, roleName
 		return false
 	}
 	var roleID string
-	for _, r := range g.Roles {
-		if strings.EqualFold(r.Name, roleName) {
-			roleID = r.ID
-			break
+	if isSnowflakeID(adminRole) {
+		// ロールID指定: ギルドにそのロールが存在するか確認してからメンバーの所持を判定
+		for _, r := range g.Roles {
+			if r.ID == adminRole {
+				roleID = r.ID
+				break
+			}
+		}
+	} else {
+		// ロール名指定: 名前で検索してIDに変換
+		for _, r := range g.Roles {
+			if strings.EqualFold(r.Name, adminRole) {
+				roleID = r.ID
+				break
+			}
 		}
 	}
 	if roleID == "" {
@@ -126,6 +152,26 @@ func hasAdminRole(s *discordgo.Session, i *discordgo.InteractionCreate, roleName
 		}
 	}
 	return false
+}
+
+// adminRoleDisplayName は権限エラー用に、ロールの表示名を返す。IDの場合はギルドから名前を解決する。
+func adminRoleDisplayName(s *discordgo.Session, guildID, adminRole string) string {
+	if adminRole == "" {
+		return "Minecraft-Admin"
+	}
+	if !isSnowflakeID(adminRole) {
+		return adminRole
+	}
+	g, err := s.State.Guild(guildID)
+	if err != nil {
+		return adminRole
+	}
+	for _, r := range g.Roles {
+		if r.ID == adminRole {
+			return r.Name
+		}
+	}
+	return adminRole
 }
 
 func respondContent(s *discordgo.Session, i *discordgo.InteractionCreate, content string) {

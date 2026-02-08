@@ -11,7 +11,7 @@ Discord から RCON 経由で Minecraft サーバーのホワイトリストに�
 | `RCON_HOST` | - | RCON ホスト（既定: `localhost`） |
 | `RCON_PORT` | - | RCON ポート（既定: `25575`） |
 | `GUILD_ID` | - | スラッシュコマンドを登録するギルド ID（空でグローバル） |
-| `ADMIN_ROLE` | - | コマンド実行可能ロール名（既定: `Minecraft-Admin`） |
+| `ADMIN_ROLE` | - | コマンド実行可能ロール（ロール名またはロールID。既定: `Minecraft-Admin`） |
 
 ## ビルド・実行
 
